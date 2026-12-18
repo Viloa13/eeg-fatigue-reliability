@@ -1,0 +1,12 @@
+__pycache__/
+*.npz
+*.zip
+SEED-VIG/
+6427334/
+SADT_pilot/
+sadt_outputs_*/
+data_and_folds.json
+artifacts/*
+!artifacts/sadt/
+artifacts/sadt/*
+!artifacts/sadt/figshare_v5.json

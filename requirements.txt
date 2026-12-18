@@ -1,0 +1,8 @@
+numpy>=2.0
+scipy
+pandas
+scikit-learn
+threadpoolctl
+torch
+matplotlib
+openpyxl
