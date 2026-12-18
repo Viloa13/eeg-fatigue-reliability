@@ -106,7 +106,8 @@ for ax,suf,ttl in zip(axs,['fixed','immediate'],['(a)  Fixed suffix','(b)  Immed
         d=t.query("model=='EEGNet' and method==@m and suffix==@suf").sort_values('k')
         assert len(d)==4
         ax.errorbar(d.k+(j-1)*.48,d.hl,yerr=[d.hl-d.lo95,d.hi95-d.hl],capsize=3,color=c,marker=['o','s','^'][j],ms=4,lw=1.2,label=['AdaBN','Prior','Head-FT'][j])
-    ax.set_xticks([5,10,15,20]);ax.set_xlim(3,22);ax.set_xlabel('Prefix duration (min)')
+    ax.text(1.45,.02,'δ = +0.02',ha='left',va='center',fontsize=8,color=gold,bbox=dict(fc='white',ec='none',pad=1))
+    ax.set_xticks([5,10,15,20]);ax.set_xlim(1.1,22);ax.set_xlabel('Prefix duration (min)')
 axs[0].legend(fontsize=8,frameon=False,loc='lower left',ncol=3)
 axs[0].set_ylim(t.query("model=='EEGNet'").lo95.min()-.05,t.query("model=='EEGNet'").hi95.max()+.01)
 export(fig,'Fig4')
@@ -121,7 +122,7 @@ for i,ax in enumerate(axs):
                 t=d['truth'];x.append(entropy(t));flag.append(not qualified(t))
                 m=np.full_like(t,np.bincount(t.astype(int)).argmax())
                 y.append(score(t,d['source_0'].argmax(1),True)-score(t,m,True))
-    axis(ax,['(a)  LR vs diagnostic majority','(b)  EEGNet–AdaBN vs frozen EEGNet'][i],'Change in macro-F1')
+    axis(ax,['(a)  LR vs diagnostic majority (n = 23)','(b)  EEGNet–AdaBN vs frozen (n = 22)'][i],'Change in macro-F1')
     ax.scatter(x,y,c=teal if i else blue,s=30,alpha=.8,edgecolor='white',linewidth=.4)
     ax.axhline(0,color=ink,ls=':',lw=1)
     ax.set_xlabel(['Full-session label entropy (bits)','10 min prefix entropy (bits)'][i])
@@ -150,15 +151,24 @@ for i,d in enumerate([w,u.query("task=='logRT' and suffix=='full'")]):
         name=['SEED-VIG','SADT'][i]
         col='score' if i and not j else metric
         axis(ax,f"({chr(97+2*i+j)})  {name}",'Pearson r' if j else ['RMSE (PERCLOS)','RMSE (log seconds, log scale)'][i])
-        if i and not j:ax.set_yscale('log')
+        if j:ax.axhline(0,ls='--',lw=1,c='#617486')
+        if i and not j:
+            ax.set_yscale('log')
+            ax.set_yticks([.5,1,2,5,10],['0.5','1','2','5','10'])
+            ax.set_ylim(.26,11)
         if not j:ax.axhline(d['reference' if i else 'base'].median(),color=gold,ls='--')
         boxes(ax,[d[d.model==model][col].dropna() for model in ['ridge','histR','EEGNet','ShallowConvNet']],['Ridge','HistGB','EEGNet','Shallow\nConvNet'],[blue,blue,teal,teal])
+        if i and not j:
+            points=sorted(ax.collections[0].get_offsets(),key=lambda p:-p[1])
+            for n,(x,y) in enumerate(points[:2]):
+                ax.annotate(f'{y:.2f}',(x,y),xytext=(.53,8.4 if n==0 else 4.7),arrowprops=dict(arrowstyle='-',lw=.65,color=blue),fontsize=8,color=blue,va='center')
 sens=pd.read_csv(seed.parent/'sensitivity_summary.csv')
 for ax,fam,ttl in zip(axs[2],['loeo','grouped'],['(e)  21 common experiments','(f)  19 common groups']):
     d=sens.query("family==@fam and task=='primary_minus_old' and method=='source' and start==0").set_index('model').loc[['LR','balancedLR','histC','EEGNet','ShallowConvNet']]
     axis(ax,ttl,'')
     ax.errorbar(d.hl,range(5),xerr=[d.hl-d.lower,d.upper-d.hl],fmt='o',color=teal,capsize=3)
     ax.axvline(0,ls=':',c=ink);ax.set_yticks(range(5),['LR','Weighted LR','HistGB','EEGNet','ShallowConvNet']);ax.invert_yaxis()
+    ax.set_xlim(-.01,.26)
     ax.set_xlabel('Gain difference (primary minus alternative)')
 export(fig,'Fig6')
 print(v.groupby('k').size())
