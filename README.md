@@ -49,13 +49,14 @@ The verifier reads sadt_results_61.zip and sadt_results_54.zip in the working di
 ## Tables and figures
 
     python revision_tables_v2.py
+    python supplement_tables.py
     python figures.py
 
-The manuscript supplement Tables.xlsx has 38 sheets including SEED-VIG, SADT, RT54, Same 54 sessions and one aggregate private KSS sheet. The public pipeline generates the 37 public sheets only. SADT.xlsx has 18 sheets for the 61-session primary analysis and its diagnostics. It omits RT54 and matched-cohort contrasts. SEED main averages neural scores over three initializations within each experiment. SEED sensitivity compares the common seed 20261203. Weighted LR is called balancedLR in machine-readable files.
+Run supplement_tables.py once after revision_tables_v2.py to append the paired feature contrasts, prefix diagnostics and cohort notes. The manuscript supplement Tables.xlsx has 38 sheets including SEED-VIG, SADT, RT54, Same 54 sessions and one aggregate private KSS sheet. The public pipeline generates the 37 public sheets only. SADT.xlsx has 18 sheets for the 61-session primary analysis and its diagnostics. It omits RT54 and matched-cohort contrasts. SEED main averages neural scores over three initializations within each experiment. SEED sensitivity compares the common seed 20261203. Weighted LR is called balancedLR in machine-readable files.
 
 The output directory is artifacts/revision_v2. The offline example estimates paired shifts against the source majority. Pointwise intervals use the conditional signed-rank test. The test for zero improvement and that for a gain above 0.02 are separate. Within a budget the larger suffix probability enters Holm correction over model and method combinations. The two suffixes coincide at 20 minutes. The archive includes no private observations, raw recordings or model weights.
 
-## Supplement S5 (revision_v2.2)
+## Supplement S5
 
 From the repository root after SEED-VIG primary prediction export and workbook generation:
 

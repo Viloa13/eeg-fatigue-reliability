@@ -43,10 +43,11 @@ for i,(label,desc,color) in enumerate([('1   Label coverage','Report class suppo
     ax.text(x+1.3,31,desc,va='center',fontsize=9)
 ax.text(0,51,'Offline audit of cross-unit EEG prediction',fontsize=15,weight='bold')
 ax.text(0,45,'SEED-VIG   •   23 experiments, 8 s epochs                         SADT   •   26 subjects, 61 sessions, 3 s pre-event windows')
-for i,(title,desc) in enumerate([('Full sessions','23 experiments and 25 subjects\nqualified for classification'),('Source majority','5 of 5 and 4 of 4 classifiers\ncleared the 0.02 margin'),('Ten-minute prefix','0 of 13 and 0 of 9 methods\ncleared the joint margin')]):
-    ax.text(1+34*i,19,title,weight='bold',color=[teal,blue,gold][i])
-    ax.text(1+34*i,12,desc,va='center',fontsize=9.5)
-ax.text(0,2,'SEED-VIG and SADT, respectively. The joint test requires improvement on both suffixes. Equivalence remained unresolved.',fontsize=9)
+ax.text(0,21,'Ten-minute adaptation   /   matched fixed and immediate intervals',weight='bold',fontsize=11)
+for i,(title,desc) in enumerate([('Pass','SEED-VIG    0 / 13\nSADT           0 / 9'),('Not Met','SEED-VIG    4 / 13\nSADT           1 / 9'),('Insufficient Evidence','SEED-VIG    9 / 13\nSADT           8 / 9')]):
+    ax.text(1+34*i,15,title,weight='bold',color=[teal,gold,blue][i])
+    ax.text(1+34*i,9,desc,va='center',fontsize=9.5)
+ax.text(0,1,'Margin = +0.02 macro-F1. All classifiers cleared the full-session source margin. No ten-minute update established equivalence.',fontsize=9)
 export(fig,'Graphical_Abstract')
 
 fig,ax=plt.subplots(figsize=(10,4.2))
@@ -106,7 +107,7 @@ for ax,suf,ttl in zip(axs,['fixed','immediate'],['(a)  Fixed suffix','(b)  Immed
         d=t.query("model=='EEGNet' and method==@m and suffix==@suf").sort_values('k')
         assert len(d)==4
         ax.errorbar(d.k+(j-1)*.48,d.hl,yerr=[d.hl-d.lo95,d.hi95-d.hl],capsize=3,color=c,marker=['o','s','^'][j],ms=4,lw=1.2,label=['AdaBN','Prior','Head-FT'][j])
-    ax.text(1.45,.02,'δ = +0.02',ha='left',va='center',fontsize=8,color=gold,bbox=dict(fc='white',ec='none',pad=1))
+    ax.text(1.6,.027,'δ = +0.02',ha='left',va='bottom',zorder=9,fontsize=8,color=gold,bbox=dict(fc='white',ec='none',pad=1))
     ax.set_xticks([5,10,15,20]);ax.set_xlim(1.1,22);ax.set_xlabel('Prefix duration (min)')
 axs[0].legend(fontsize=8,frameon=False,loc='lower left',ncol=3)
 axs[0].set_ylim(t.query("model=='EEGNet'").lo95.min()-.05,t.query("model=='EEGNet'").hi95.max()+.01)
